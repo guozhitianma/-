@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>朋友圈性格分析 · 单页原型</title>
+<style>
+:root{--bg1:#0d1b3d;--bg2:#2a1f6e;--bg3:#4b2ea2;--card:#ffffff10;--primary:#7d8aff;--accent:#ff72d2;--text:#e6e8ff;--muted:#aab1d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+ margin:0;
+ color:var(--text);
+ background:
+ radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.8) 50%, transparent 51%),
+ radial-gradient(1.5px 1.5px at 35% 65%, rgba(255,255,255,.6) 50%, transparent 51%),
+ radial-gradient(2px 2px at 78% 30%, rgba(255,255,255,.7) 50%, transparent 51%),
+ radial-gradient(1.5px 1.5px at 60% 12%, rgba(255,255,255,.4) 50%, transparent 51%),
+ radial-gradient(2px 2px at 20% 85%, rgba(255,255,255,.6) 50%, transparent 51%),
+ linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 40%, var(--bg3) 100%);
+ background-attachment:fixed
+}
+.container{max-width:960px;margin:0 auto;padding:32px 20px}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.card{
+ background:var(--card);
+ border:1px solid #ffffff22;
+ border-radius:24px;
+ backdrop-filter:blur(10px);
+ box-shadow:0 20px 40px rgba(0,0,0,.35);
+ padding:28px
+}
+.section-title{font-size:18px;font-weight:600;margin:0 0 12px}
+.zodiac-group{margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media (max-width:768px){.grid{grid-template-columns:repeat(3,1fr)}}
+.chip{
+ border:1px solid #ffffff1f;
+ border-radius:14px;
+ padding:10px 12px;
+ text-align:center;
+ cursor:pointer;
+ user-select:none;
+ color:var(--text);
+ background:linear-gradient(180deg,#ffffff10 0%,#00000010 100%);
+ box-shadow:inset 0 0 0 0 rgba(255,255,255,0),0 8px 18px rgba(0,0,0,.25);
+ transition:transform .08s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease
+}
+.chip:hover{transform:translateY(-2px);border-color:#ffffff55}
+.chip.active{
+ background:radial-gradient(120% 120% at 0% 0%,var(--primary) 0%,#6a55ff 55%,#4c3aff 100%);
+ box-shadow:0 10px 22px rgba(93,77,255,.35),inset 0 0 0 1px #ffffff33
+}
+.subgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media (max-width:768px){.subgrid{grid-template-columns:repeat(3,1fr)}}
+.actions{display:flex;gap:12px;margin-top:16px}
+.button{
+ padding:12px 18px;border-radius:14px;border:1px solid #ffffff22;background:linear-gradient(180deg,#6c55ff 0%,#4c3aff 100%);
+ color:#fff;font-weight:600;cursor:pointer;transition:filter .2s ease
+}
+.button:disabled{filter:grayscale(100%);opacity:.6;cursor:not-allowed}
+.summary{margin-top:16px;font-size:14px;color:var(--muted)}
+.upload{margin:18px 0}
+.drop{
+ border:1px dashed #ffffff33;border-radius:16px;padding:18px;text-align:center;color:var(--muted);
+ background:linear-gradient(180deg,#ffffff08 0%,#00000008 100%)
+}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.thumb{position:relative;border-radius:10px;overflow:hidden;border:1px solid #ffffff22;background:#00000020;height:110px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.remove{position:absolute;top:6px;right:6px;background:#00000070;color:#fff;border:1px solid #ffffff44;border-radius:8px;padding:4px 6px;font-size:12px;cursor:pointer}
+.add{display:flex;align-items:center;justify-content:center;border:1px dashed #ffffff33;border-radius:10px;height:110px;color:#aab1d6;cursor:pointer;background:linear-gradient(180deg,#ffffff08 0%,#00000008 100%)}
+#file{display:none}
+.result{margin-top:18px;white-space:pre-wrap;background:#00000020;border:1px solid #ffffff22;border-radius:12px;padding:12px;color:#e6e8ff}
+.cards{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px}
+.cardbox{background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:12px}
+.cardbox h4{margin:0 0 8px;font-size:16px}
+.cardbox ul{margin:0;padding-left:18px}
+.actions-row{display:flex;gap:10px;margin-top:12px}
+.ghost{animation:pulse 1.2s infinite;opacity:.6}
+@keyframes pulse{0%{background:#ffffff06}50%{background:#ffffff10}100%{background:#ffffff06}}
+.footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff10}
+</style>
+</head>
+<body>
+<div class="container">
+ <div class="header">
+  <div class="brand">
+   <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+    <path d="M12 2l1.8 4.8L19 8l-4.2 3.2L15.6 16 12 13.8 8.4 16l.8-4.8L5 8l5.2-1.2L12 2z" fill="#FFD1F4"/>
+   </svg>
+   <span>星座选择</span>
+  </div>
+ </div>
+ <div class="card">
+  <div class="upload">
+   <h3 class="section-title">上传朋友圈截图</h3>
+   <div class="drop">
+    <button id="pick" class="button" type="button">添加图片</button>
+    <input id="file" type="file" accept="image/*" multiple>
+    <div style="margin-top:8px">支持 3–10 张，单张 ≤ 5MB</div>
+   </div>
+   <div id="thumbs" class="thumbs"></div>
+  </div>
+  <div class="zodiac-group">
+   <h3 class="section-title">我的星座</h3>
+   <div id="mine" class="grid"></div>
+  </div>
+  <div class="zodiac-group">
+   <h3 class="section-title">TA 的星座</h3>
+   <div id="other" class="grid"></div>
+   <div style="height:8px"></div>
+   <div class="section-title">模糊选择</div>
+   <div id="fuzzy" class="subgrid"></div>
+  </div>
+  <div class="actions">
+   <button id="next" class="button" disabled>开始分析</button>
+  </div>
+  <div id="summary" class="summary"></div>
+  <div class="actions-row">
+    <button id="copyJson" class="button" type="button">复制 JSON</button>
+    <button id="copyText" class="button" type="button">复制文案</button>
+    <button id="exportImg" class="button" type="button">导出图片</button>
+  </div>
+  <div id="result" class="result" style="display:none"></div>
+  <div id="cards" class="cards"></div>
+ </div>
+ <div class="footer">© 2026 朋友圈性格分析</div>
+</div>
+<script>
+const SIGNS=["白羊座","金牛座","双子座","巨蟹座","狮子座","处女座","天秤座","天蝎座","射手座","摩羯座","水瓶座","双鱼座"];
+const FUZZY=["火象","土象","风象","水象","不确定"];
+let serverConfig={ark:false};
+fetch("http://localhost:8787/config").then(r=>r.json()).then(j=>{serverConfig=j}).catch(()=>{});
+function makeChip(label,group){
+ const b=document.createElement("div");
+ b.className="chip";
+ b.textContent=label;
+ b.dataset.group=group;
+ b.addEventListener("click",()=>{
+  const parent=b.parentElement;
+  [...parent.children].forEach(el=>el.classList.remove("active"));
+  b.classList.add("active");
+  state[group]=label;
+  update();
+ });
+ return b;
+}
+const mineEl=document.getElementById("mine");
+const otherEl=document.getElementById("other");
+const fuzzyEl=document.getElementById("fuzzy");
+const fileEl=document.getElementById("file");
+const thumbsEl=document.getElementById("thumbs");
+SIGNS.forEach(s=>mineEl.appendChild(makeChip(s,"mine")));
+SIGNS.forEach(s=>otherEl.appendChild(makeChip(s,"other")));
+FUZZY.forEach(s=>fuzzyEl.appendChild(makeChip(s,"fuzzy")));
+const state={mine:null,other:null,fuzzy:null,items:[]};
+const nextBtn=document.getElementById("next");
+const sumEl=document.getElementById("summary");
+const resultEl=document.getElementById("result");
+const pickBtn=document.getElementById("pick");
+const cardsEl=document.getElementById("cards");
+const copyJsonBtn=document.getElementById("copyJson");
+const copyTextBtn=document.getElementById("copyText");
+const exportImgBtn=document.getElementById("exportImg");
+function update(){
+ const serverReady=state.items.filter(i=>i.serverUrl).length>=3;
+ const localReady=state.items.length>=3;
+ nextBtn.disabled=!(state.mine && (serverConfig.ark?serverReady:localReady));
+ const textMine=state.mine?`我的星座：${state.mine}`:"我的星座：未选择";
+ const textOther=state.other?`TA 的星座：${state.other}`:"TA 的星座：未选择";
+ const textFuzzy=state.fuzzy?`模糊：${state.fuzzy}`:"模糊：未选择";
+ const textImgs=`已选图片：${state.items.length} 张`;
+ sumEl.textContent=`${textMine}；${textOther}；${textFuzzy}；${textImgs}`;
+}
+ function renderThumbs(){
+  thumbsEl.innerHTML="";
+  state.items.forEach((it,idx)=>{
+   const box=document.createElement("div");box.className="thumb";box.draggable=true;box.dataset.index=idx;
+   const img=document.createElement("img");img.src=it.preview;box.appendChild(img);
+   const rm=document.createElement("div");rm.className="remove";rm.textContent="删除";
+   rm.addEventListener("click",()=>{state.items.splice(idx,1);renderThumbs();update()});
+   box.appendChild(rm);
+   box.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",idx)});
+   box.addEventListener("dragover",e=>{e.preventDefault()});
+   box.addEventListener("drop",e=>{e.preventDefault();const from=Number(e.dataTransfer.getData("text/plain"));const to=idx;if(from===to)return;const [mv]=state.items.splice(from,1);state.items.splice(to,0,mv);renderThumbs();update()});
+   thumbsEl.appendChild(box);
+  });
+  const add=document.createElement("div");add.className="add";add.textContent="+ 添加图片";
+  add.addEventListener("click",()=>fileEl.click());
+  thumbsEl.appendChild(add);
+ }
+ async function uploadFile(file,index){
+ if(file.size>5*1024*1024) return;
+ const reader=new FileReader();
+ const url=await new Promise(res=>{reader.onload=()=>res(reader.result);reader.readAsDataURL(file)});
+ // 先本地预览
+ state.items[index]={preview:url,serverUrl:null};
+ renderThumbs();update();
+ // 后台上传获取可访问 URL
+ try{
+  const r=await fetch("http://localhost:8787/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:file.name,data:url})});
+  const j=await r.json();
+  if(j&&j.url){state.items[index].serverUrl=j.url;update()}
+ }catch(e){/* 允许预览但不影响后续 mock 调用 */}
+}
+pickBtn.addEventListener("click",()=>fileEl.click());
+document.querySelector(".drop").addEventListener("dragover",e=>{e.preventDefault();});
+document.querySelector(".drop").addEventListener("drop",e=>{e.preventDefault();const files=[...e.dataTransfer.files].slice(0,10);const start=state.items.length;for(let i=0;i<files.length;i++){uploadFile(files[i],start+i)}});
+fileEl.addEventListener("change",async e=>{
+ const files=[...e.target.files].slice(0,10);
+ const start=state.items.length;
+ for(let i=0;i<files.length;i++){await uploadFile(files[i],start+i)}
+});
+nextBtn.addEventListener("click",async()=>{
+ nextBtn.disabled=true; nextBtn.textContent="分析中…";
+ resultEl.style.display="none"; resultEl.textContent="";
+ const imageUrls=serverConfig.ark?state.items.filter(i=>i.serverUrl).map(i=>i.serverUrl):[];
+ const payload={mine:state.mine,other:state.other,fuzzy:state.fuzzy,imageUrls};
+ try{
+  const url=`http://localhost:8787/api/analyze${serverConfig.ark?"":"?mock=1"}`;
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const j=await r.json();
+  resultEl.style.display="block";
+  resultEl.textContent=JSON.stringify(j,null,2);
+  renderCards(extractData(j));
+ }catch(e){
+  resultEl.style.display="block";
+  resultEl.textContent="调用失败";
+ }
+ nextBtn.textContent="开始分析";
+ update();
+});
+function extractData(resp){
+ try{
+  if(resp.data && typeof resp.data==="object") return resp.data;
+  if(resp.output_text){const t=resp.output_text.trim();if(t.startsWith("{")) return JSON.parse(t)}
+ }catch(e){}
+ return {traits:[],values:[],interests:[],red_flags:[],tips:[],openers:[],followups:[],improvements:[]}
+}
+function renderCards(data){
+ cardsEl.innerHTML="";
+ const sections=[
+  ["性格亮点","traits"],
+  ["价值观与社交风格","values"],
+  ["兴趣偏好","interests"],
+  ["沟通雷区","red_flags"],
+  ["关系进阶建议","tips"],
+  ["开场白推荐","openers"],
+  ["后续跟进建议","followups"],
+  ["简短改进建议","improvements"]
+ ];
+ sections.forEach(([title,key])=>{
+  const box=document.createElement("div");box.className="cardbox";
+  const h=document.createElement("h4");h.textContent=title;box.appendChild(h);
+  const ul=document.createElement("ul");
+  const list=Array.isArray(data[key])?data[key]:[];
+  if(list.length===0){const li=document.createElement("li");li.textContent="暂无";ul.appendChild(li)}
+  else list.forEach(v=>{const li=document.createElement("li");li.textContent=String(v);ul.appendChild(li)});
+  box.appendChild(ul);
+  cardsEl.appendChild(box);
+ });
+ copyJsonBtn.onclick=()=>navigator.clipboard.writeText(JSON.stringify(data,null,2));
+ const textBlocks=sections.map(([t,k])=>`${t}：\n- ${(Array.isArray(data[k])?data[k]:["暂无"]).join("\n- ")}`).join("\n\n");
+ copyTextBtn.onclick=()=>navigator.clipboard.writeText(textBlocks);
+ exportImgBtn.onclick=()=>exportCanvas(textBlocks);
+}
+function exportCanvas(text){
+ const w=800,h=1000;
+ const cvs=document.createElement("canvas");cvs.width=w;cvs.height=h;
+ const ctx=cvs.getContext("2d");
+ const grd=ctx.createLinearGradient(0,0,w,h);grd.addColorStop(0,"#0d1b3d");grd.addColorStop(.5,"#2a1f6e");grd.addColorStop(1,"#4b2ea2");
+ ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle="#ffffff";ctx.font="16px system-ui";
+ const lines=text.split("\n");let y=40;
+ lines.forEach(ln=>{wrapText(ctx,ln,24,y,w-48,20);y+=22});
+ const a=document.createElement("a");a.download="分析结果.png";a.href=cvs.toDataURL("image/png");a.click();
+}
+function wrapText(ctx,txt,x,y,maxWidth,lineHeight){
+ const words=txt.split(" ");let line="";
+ words.forEach(w=>{
+  const test=line+w+" ";
+  if(ctx.measureText(test).width>maxWidth){ctx.fillText(line,x,y);line=w+" ";y+=lineHeight}
+  else line=test;
+ });
+ ctx.fillText(line,x,y);
+}
+</script>
+</body>
+</html>
